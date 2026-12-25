@@ -166,13 +166,22 @@ We use **GNOME Platform 48** because:
 |---|---|
 | `--share=ipc` | X11 shared memory (required for display) |
 | `--socket=x11` | X11 display access |
-| `--socket=pulseaudio` | Audio for notifications |
 | `--share=network` | Printer connectivity and cloud features |
-| `--device=all` | GPU (3D rendering), camera (printer monitoring) |
-| `--filesystem=home` | Loading/saving 3D models |
-| `--filesystem=xdg-run/gvfs` | GNOME Virtual File System support |
-| `--filesystem=/run/media` | USB drives, SD cards |
-| `--filesystem=/media` | Removable media |
+| `--device=dri` | GPU (3D rendering), and no other device: no webcam |
+| `--filesystem=xdg-download` | The only folder of the user the app sees on its own |
+| `--persist=.` | Keeps what is saved elsewhere in the home folder, in `~/.var/app/com.anycubic.AnycubicSlicer/`, instead of losing it |
+
+`ci/check-permissions.sh` fails the build if this list changes without changing the script too.
+
+- **Files outside Downloads**: open them from the file manager; saving over the same file works. Save a copy or export
+  G-code to Downloads: a new file placed next to such a file only appears as a hidden `.xdp-...` file.
+- **More folders on one PC**: `flatpak override --user --filesystem=/run/media com.anycubic.AnycubicSlicer` (USB drives),
+  or `--filesystem=xdg-documents`. Command line runs need `--filesystem=FOLDER` for anything outside Downloads.
+- **No sound**: the audio socket also gives the microphone.
+- **Webcam**: the printer camera does not need it. The cloud pages list cameras when they load, and WebKit then asks for the
+  webcam through the desktop portal, which no Flatpak permission can turn off. The wrapper hides GStreamer's PipeWire
+  plugin, and WebKit no longer asks.
+- **X11** still lets the app see other X11 windows and the keyboard while they are in use. The app forces X11.
 
 ### Wrapper Script
 
@@ -186,6 +195,7 @@ grep -q org.freedesktop.Platform.GL.nvidia /.flatpak-info && export WEBKIT_DISAB
 export LC_ALL=C.UTF-8
 # Find bundled application libraries
 export LD_LIBRARY_PATH="/app/lib:$LD_LIBRARY_PATH"
+# (hiding of the camera plugin, see Permissions)
 cd /app
 exec /app/bin/AnycubicSlicerNext "$@"
 ```
@@ -238,8 +248,7 @@ When a new version is released:
 - The wrapper script must `cd /app` before executing the binary
 
 ### Cannot import/save files
-- Check that `--filesystem=home` is in the finish-args
-- For USB drives, ensure `--filesystem=/run/media` and `--filesystem=/media` are set
+- The app only sees Downloads. See "Permissions" for other folders and USB drives
 
 ### "Remote listing not available" on install
 - Always build the bundle with `--runtime-repo=https://flathub.org/repo/flathub.flatpakrepo`

@@ -10,24 +10,15 @@ finish-args:
   - --share=ipc
   - --socket=x11
 
-  # Audio access (for notifications/sounds)
-  - --socket=pulseaudio
-
   # Network access for printer connectivity and cloud features
   - --share=network
 
-  # OpenGL, camera, and device access
-  - --device=all
+  - --device=dri
 
   # File access for loading/saving models
-  - --filesystem=home
+  - --filesystem=xdg-download
 
-  # GVFS access (GnomeVFS support)
-  - --filesystem=xdg-run/gvfs
-
-  # Removable media access (USB drives, SD cards)
-  - --filesystem=/run/media
-  - --filesystem=/media
+  - --persist=.
 
 modules:
   - name: anycubic-slicer
@@ -58,6 +49,13 @@ modules:
 
         # Library path for bundled application libraries
         export LD_LIBRARY_PATH="/app/lib:$LD_LIBRARY_PATH"
+
+        plugins=/usr/lib/x86_64-linux-gnu/gstreamer-1.0
+        no_capture=/tmp/gstreamer-without-capture
+        mkdir -p "$no_capture"
+        ln -sf "$plugins"/*.so "$no_capture/"
+        rm -f "$no_capture/libgstpipewire.so"
+        export GST_PLUGIN_SYSTEM_PATH=$(printf %s "${GST_PLUGIN_SYSTEM_PATH:-$plugins}" | sed "s#$plugins#$no_capture#")
 
         cd /app
         exec /app/bin/AnycubicSlicerNext "$@"
