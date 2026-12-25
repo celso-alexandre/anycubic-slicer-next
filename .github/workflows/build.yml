@@ -26,6 +26,8 @@ jobs:
       pages: ${{ steps.v.outputs.pages }}
     steps:
       - uses: actions/checkout@v7
+      - name: Check the Flatpak permissions
+        run: ci/check-permissions.sh
       - id: v
         env:
           GH_TOKEN: ${{ github.token }}
@@ -130,6 +132,8 @@ jobs:
           sudo apt-get install -y flatpak xvfb imagemagick dbus-daemon dbus-bin
           flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y --noninteractive "AnycubicSlicer-${{ needs.meta.outputs.version }}.flatpak"
+      - name: Check the permissions of the installed app
+        run: dbus-run-session -- ci/check-permissions.sh --installed
       - name: Smoke test
         env:
           SMOKE_SCREENSHOT: smoke-flatpak.png
