@@ -168,7 +168,7 @@ We use **GNOME Platform 48** because:
 | `--socket=x11` | X11 display access |
 | `--share=network` | Printer connectivity and cloud features |
 | `--device=dri` | GPU (3D rendering), and no other device: no webcam |
-| `--filesystem=xdg-download` | The only folder of the user the app sees on its own |
+| `--filesystem=xdg-download`, `--filesystem=~/Downloads` | The only folder of the user the app sees on its own. The second one covers a PC without `user-dirs.dirs`, where the first one gives nothing |
 | `--persist=.` | Keeps what is saved elsewhere in the home folder, in `~/.var/app/com.anycubic.AnycubicSlicer/`, instead of losing it |
 
 `ci/check-permissions.sh` fails the build if this list changes without changing the script too.
