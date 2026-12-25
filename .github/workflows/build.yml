@@ -9,6 +9,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the Flatpak again without a new Anycubic version
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,6 +37,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           HAS_KEY: ${{ secrets.FLATPAK_GPG_KEY_ID != '' }}
+          AGAIN: ${{ inputs.publish == true }}
           SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: |
           V=$(grep -oPm1 '<release version="\K[^"]+' flatpak/com.anycubic.AnycubicSlicer.metainfo.xml)
@@ -47,7 +53,7 @@ jobs:
           # version or when the site is not up yet
           if [ "$HAS_KEY" != true ]; then
             echo "::warning::FLATPAK_GPG_KEY_ID is not set; the flatpak repo on Pages is not published"
-          elif [ "$NEW" = true ] || ! curl -fsSIo /dev/null "$SITE/anycubic-slicer.flatpakrepo"; then
+          elif [ "$NEW" = true ] || [ "$AGAIN" = true ] || ! curl -fsSIo /dev/null "$SITE/anycubic-slicer.flatpakrepo"; then
             echo "pages=true" >> "$GITHUB_OUTPUT"
           fi
 

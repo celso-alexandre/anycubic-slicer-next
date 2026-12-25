@@ -7,13 +7,14 @@ MANIFEST="$ROOT/flatpak/$APP.yml"
 
 MANIFEST_ARGS='--device=dri
 --filesystem=xdg-download
+--filesystem=~/Downloads
 --persist=.
 --share=ipc
 --share=network
 --socket=x11'
 
 INSTALLED='Context: devices=dri
-Context: filesystems=xdg-download
+Context: filesystems=xdg-download;~/Downloads
 Context: persistent=.
 Context: shared=ipc;network
 Context: sockets=x11'

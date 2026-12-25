@@ -17,6 +17,7 @@ finish-args:
 
   # File access for loading/saving models
   - --filesystem=xdg-download
+  - --filesystem=~/Downloads
 
   - --persist=.
 
